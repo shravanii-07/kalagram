@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Skill — Kalagram</title>
+  <link rel="stylesheet" href="home.css" />
+  <style>
+    .skill-hero{ padding:2rem 4rem; background:#f6e7c2; border-radius:12px; margin:1.2rem; }
+    .hero-inner{ display:flex; gap:1.6rem; align-items:center; flex-wrap:wrap; }
+    .hero-image img{ width:420px; border-radius:12px; max-width:100%; }
+    .creator-avatar{ width:72px; height:72px; border-radius:50%; object-fit:cover; display:block; margin-bottom:8px; }
+  </style>
+</head>
+
+<!-- protect page (redirect to login) -->
+<script>
+  if (localStorage.getItem("kalagramUser") !== "loggedin") {
+    localStorage.setItem("kalagramRedirect", window.location.href);
+    window.location.href = "kalagramlogin.html";
+  }
+</script>
+
+<!-- IMPORTANT: prepare small globals so home.js top-level stray lines won't throw errors -->
+<!-- these run while DOM is being parsed (before home.js deferred runs) -->
+<script>
+  // create safe globals that some lines in home.js reference at top-level
+  // home.js expects variables named creatorName, creatorBio, and data (badly placed lines).
+  // we define them here so those lines do nothing harmful.
+  window.data = window.data || {};
+  window.creatorName = document && document.getElementById && document.getElementById('creatorName');
+  window.creatorBio = document && document.getElementById && document.getElementById('creatorBio');
+</script>
+
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-left">
+      <img src="small-logo.png" class="logo" onclick="location.href='kalagram.html'">
+    </div>
+
+    <nav class="header-right">
+      <ul>
+        <li onclick="location.href='kalagram.html'">Home</li>
+        <li onclick="location.href='kalagramexplore.html'">Explore</li>
+        <li onclick="location.href='kalagramupload.html'">Upload</li>
+        <li onclick="location.href='kalagram-profile.html'">Profile</li>
+        <li onclick="logoutUser()">Logout</li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero / Banner -->
+  <section class="skill-hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <h1 id="skillTitle">Loading skill...</h1>
+        <p id="skillSubtitle">— a short one-line subtitle</p>
+
+        <div class="meta">
+          <span class="pill" id="skillLevel">Beginner</span>
+          <span class="pill" id="skillDuration">3 lessons</span>
+        </div>
+
+        <div class="hero-cta">
+          <button class="btn" onclick="handleRequestBarter()">Request Barter</button>
+          <button class="btn ghost" onclick="openChatForSkill(new URLSearchParams(window.location.search).get('id'))">Message Creator</button>
+          <button class="btn small" onclick="openMembershipModal()">Membership</button>
+        </div>
+      </div>
+
+      <div class="hero-image">
+        <img src="community.png" alt="Skill banner" id="skillBannerImg" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <main class="skill-main">
+    <div class="container">
+      <article class="skill-details">
+        <h2>Overview</h2>
+        <p id="skillDesc">Loading description...</p>
+
+        <h3>What you'll learn</h3>
+        <ul id="whatYouLearn"></ul>
+
+        <h3>Requirements</h3>
+        <ul id="requirements"></ul>
+      </article>
+
+      <aside class="skill-aside">
+        <div class="creator-card">
+          <!-- ensure id exists so home.js or our code can set it -->
+          <img id="creatorAvatar" class="creator-avatar" src="small-logo.png" alt="creator avatar">
+          <h4 id="creatorName">Creator Name</h4>
+          <p id="creatorBio">Short bio about the creator (experience, specialties).</p>
+          <div class="creator-stats">
+            <span>⭐ 4.8</span>
+            <span> • </span>
+            <span>120 students</span>
+          </div>
+        </div>
+
+        <div class="membership-box">
+          <h4>Membership</h4>
+          <p>Unlock full access and perks (private chat, resource downloads, priority barter).</p>
+          <div class="membership-actions">
+            <button class="btn small" id="btnJoinMember">Join Membership</button>
+            <button class="btn small ghost" id="btnViewPlans">View Plans</button>
+          </div>
+        </div>
+
+        <div class="related-box">
+          <h4>Related skills</h4>
+          <ul id="relatedSkills"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Membership Modal -->
+  <div id="membershipModal" class="modal hidden">
+    <div class="modal-inner">
+      <button class="modal-close" id="closeModal">×</button>
+      <h3>Membership Plans</h3>
+      <p>Choose a plan to get full access, ability to upload, contact creators, and more.</p>
+      <div class="plans">
+        <div class="plan">
+          <h4>Basic (Free)</h4>
+          <p>Browse & search. Login required.</p>
+          <button class="btn small ghost" onclick="closeMembershipModal()">Choose Basic</button>
+        </div>
+        <div class="plan featured">
+          <h4>Premium</h4>
+          <p>All access: view skills, contact, upload (trial).</p>
+          <button class="btn" onclick="purchaseMembership('premium')">Buy Premium</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>© Kalagram — Skill bartering community</p>
+  </footer>
+
+  <!-- load the unified script that contains loadSkillDetails() etc. -->
+  <script src="home.js" defer></script>
+
+  <!-- small initializer to call loadSkillDetails after home.js loads -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // loadSkillDetails is defined in home.js — it will read skillshare_skills
+      if (typeof loadSkillDetails === 'function') loadSkillDetails();
+      // Ensure creator avatar element is present; loadSkillDetails will set it via home.js logic.
+    });
+  </script>
+</body>
+</html>

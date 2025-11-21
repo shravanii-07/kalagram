@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Profile — Kalagram</title>
+<link rel="stylesheet" href="home.css">
+<style>
+/* small profile-specific styles kept minimal to respect theme */
+.profile-wrap { width: 90%; max-width:1200px; margin:40px auto; display:grid; grid-template-columns: 320px 1fr; gap:28px; }
+.profile-card { background:#fff8e6;padding:18px;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,0.06); }
+.pfp { width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 12px; }
+.uploads-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+.upload-card { background:#fff;padding:12px;border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,0.04); }
+.btn-danger{ background:#d9534f;color:#fff;border:none;padding:.6rem .8rem;border-radius:8px;cursor:pointer; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-left"><img src="small-logo.png" class="logo" onclick="location.href='kalagram.html'"></div>
+  <nav class="header-right">
+    <ul>
+      <li onclick="location.href='kalagram.html'">Home</li>
+      <li onclick="location.href='kalagramexplore.html'">Explore</li>
+      <li onclick="location.href='kalagramupload.html'">Upload</li>
+      <li onclick="location.href='kalagram-profile.html'">Profile</li>
+      <li onclick="logoutUser()">Logout</li>
+    </ul>
+  </nav>
+</header>
+
+<main class="profile-wrap">
+  <aside class="profile-card">
+    <img id="profileImage" class="pfp" src="small-logo.png" alt="profile">
+    <input type="file" id="uploadPfp" accept="image/*" style="display:none">
+    <div style="text-align:center">
+      <button class="btn" onclick="uploadPfpClick()">Change Photo</button>
+      <button class="btn-danger" onclick="deletePfp()">Delete Photo</button>
+    </div>
+
+    <h3 id="profileName" style="text-align:center;margin-top:12px">You</h3>
+    <p id="profileEmail" style="text-align:center;color:#666"></p>
+  </aside>
+
+  <section>
+    <div style="background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,0.06);">
+      <h3>Your uploads</h3>
+      <p style="color:#666">Manage your uploaded skills here. Use Delete to remove a skill from the site.</p>
+      <div id="myUploads" class="uploads-grid" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SKILLS_KEY = "skillshare_skills";
+
+/* load profile info & pfp */
+function loadProfileInfo(){
+  const email = localStorage.getItem("kalagramEmail") || "guest@kalagram.com";
+  const username = email.split("@")[0];
+  document.getElementById("profileName").textContent = username;
+  document.getElementById("profileEmail").textContent = email;
+  const avatar = localStorage.getItem("kalagramAvatar") || "small-logo.png";
+  document.getElementById("profileImage").src = avatar;
+}
+
+/* upload pfp */
+function uploadPfpClick(){ document.getElementById("uploadPfp").click(); }
+document.getElementById("uploadPfp").addEventListener("change", (e)=>{
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    localStorage.setItem("kalagramAvatar", r.result);
+    document.getElementById("profileImage").src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+
+/* delete pfp */
+function deletePfp(){
+  if (!confirm("Remove profile photo?")) return;
+  localStorage.removeItem("kalagramAvatar");
+  document.getElementById("profileImage").src = "small-logo.png";
+}
+
+/* load user's uploads */
+function loadMyUploads(){
+  const email = localStorage.getItem("kalagramEmail") || "";
+  const username = email.split("@")[0].toLowerCase();
+  const all = JSON.parse(localStorage.getItem(SKILLS_KEY) || "[]");
+  const mine = all.filter(s => ((s.creator && s.creator.email === email) || ((s.creator && (s.creator.name || "").toLowerCase() ) === username)));
+
+  const box = document.getElementById("myUploads");
+  box.innerHTML = "";
+  if (mine.length === 0) {
+    box.innerHTML = "<p style='color:#666'>You haven't uploaded any skills yet.</p>";
+    return;
+  }
+
+  mine.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "upload-card";
+    card.dataset.id = s.id;
+    card.innerHTML = `
+      <div style="display:flex;gap:12px;align-items:center">
+        <img src="${s.creator?.avatar || 'small-logo.png'}" style="width:56px;height:56px;border-radius:10px;object-fit:cover">
+        <div style="flex:1">
+          <h4 style="margin:0">${s.title}</h4>
+          <p style="color:#666;margin:6px 0 0">${s.subtitle || ''}</p>
+        </div>
+        <div>
+          <button class="btn" onclick="openSkill('${s.id}')">View</button>
+          <button class="btn-danger" onclick="deleteMySkill('${s.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+    box.appendChild(card);
+  });
+}
+
+/* delete skill (profile-only delete) */
+function deleteMySkill(id){
+  if (!confirm("Delete this skill? This will remove it from Explore too.")) return;
+  let all = JSON.parse(localStorage.getItem(SKILLS_KEY) || "[]");
+  all = all.filter(s => s.id !== id);
+  localStorage.setItem(SKILLS_KEY, JSON.stringify(all));
+  loadMyUploads();
+  try { window.renderExplore && renderExplore(); } catch(e){}
+  alert("Deleted.");
+}
+
+/* open skill detail */
+function openSkill(id){
+  window.location.href = `kalagram-skill.html?id=${id}`;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadProfileInfo();
+  loadMyUploads();
+});
+</script>
+</body>
+</html>

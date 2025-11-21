@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Explore – Kalagram</title>
+<link rel="stylesheet" href="home.css">
+<style>
+/* (kept your styles; small additions for rendered cards) */
+.skills-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1.5rem; }
+.card{ background:white; border-radius:14px; padding:1rem; box-shadow:0 2px 12px rgba(0,0,0,0.1); transition: opacity .35s ease, transform .35s ease, height .35s ease, margin .35s ease, padding .35s ease; opacity:1; transform:scale(1); }
+.card.hide{ opacity:0; transform:scale(.92); pointer-events:none; height:0; margin:0; padding:0; overflow:hidden;}
+.card.show{ opacity:1; transform:scale(1);}
+.card img{ width:100%; border-radius:10px; }
+.card h4{ margin:.6rem 0; }
+.card p{ color:#555; }
+.view-btn{ margin-top:10px; padding:.7rem 1rem; background:#f4a529; border:none; border-radius:8px; color:white; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-left"><img src="small-logo.png" class="logo" onclick="location.href='kalagram.html'"></div>
+  <nav class="header-right">
+    <ul>
+      <li onclick="location.href='kalagram.html'">Home</li>
+      <li onclick="location.href='kalagramexplore.html'">Explore</li>
+      <li onclick="location.href='kalagramupload.html'">Upload</li>
+      <li onclick="location.href='kalagram-profile.html'">Profile</li>
+      <li onclick="logoutUser()">Logout</li>
+    </ul>
+  </nav>
+</header>
+
+<div class="page-wrapper" style="display:flex;padding:2rem 4rem;gap:2rem;">
+  <aside style="width:260px;background:#fff8e6;padding:1.2rem;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+    <h3>About Kalagram</h3>
+    <p>Discover skills shared by GenZ creators.<br>Barter knowledge, grow together.</p><br>
+    <img src="kalagram-wordmark.png" width="100%">
+  </aside>
+
+  <main style="flex:1;">
+    <div class="search-box" style="background:white;padding:1rem;border-radius:12px;margin-bottom:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+      <input type="text" id="searchInput" placeholder="Search skills…" style="padding:.8rem;border-radius:8px;border:1px solid #ccc;margin-right:.8rem;">
+      <select id="categoryFilter" style="padding:.8rem;border-radius:8px;border:1px solid #ccc;margin-right:.8rem;">
+        <option value="all">All</option>
+        <option value="design">Design</option>
+        <option value="cooking">Cooking</option>
+        <option value="coding">Coding</option>
+        <option value="user">User Uploaded</option>
+      </select>
+    </div>
+
+    <div class="skills-grid" id="skillsContainer">
+      <!-- default static cards will be replaced/augmented by JS rendering (keeps fallback) -->
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------------- UTILS ---------------- */
+function qs(sel){ return document.querySelector(sel); }
+function qsa(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+/* ---------------- STORAGE KEY ---------------- */
+const SKILLS_KEY = "skillshare_skills";
+
+/* ---------------- DEFAULT SAMPLE SKILLS (only if storage empty) ---------------- */
+function seedDefaultSkills(){
+  const existing = JSON.parse(localStorage.getItem(SKILLS_KEY) || "[]");
+  if (existing.length > 0) return;
+  const defaults = [
+    { id: "1", title: "Graphic Design", subtitle: "Learn Canva, editing, posters.", image: "community.png", category: "design", creator: { name: "Aanya" } },
+    { id: "2", title: "Cooking Basics", subtitle: "Indian home-style recipes.", image: "community.png", category: "cooking", creator: { name: "Priya" } },
+    { id: "3", title: "Web Development", subtitle: "HTML, CSS, JS beginner lessons.", image: "community.png", category: "coding", creator: { name: "Rahul" } },
+  ];
+  localStorage.setItem(SKILLS_KEY, JSON.stringify(defaults));
+}
+
+/* ---------------- RENDER ---------------- */
+function renderExplore(){
+  seedDefaultSkills();
+  const container = document.getElementById("skillsContainer");
+  const skills = JSON.parse(localStorage.getItem(SKILLS_KEY) || "[]");
+  container.innerHTML = "";
+
+  skills.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "card show";
+    card.dataset.id = s.id;
+    card.dataset.title = (s.title||"").toLowerCase();
+    card.dataset.category = (s.category || (s.creator && s.creator.type) || "user").toLowerCase();
+
+    card.innerHTML = `
+      <img src="${s.image || 'community.png'}" alt="">
+      <h4>${s.title || ''}</h4>
+      <p>${s.subtitle || s.desc || ''}</p>
+      <div>
+        <button class="view-btn" onclick="openSkill('${s.id}')">View Skill</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // After rendering attach search (initial filter)
+  attachExploreSearch();
+}
+
+/* ---------------- SEARCH + FILTER ---------------- */
+function attachExploreSearch(){
+  const searchInput = document.getElementById("searchInput");
+  const categoryFilter = document.getElementById("categoryFilter");
+  const container = document.getElementById("skillsContainer");
+
+  if (!searchInput || !categoryFilter || !container) return;
+
+  const filterCards = () => {
+    const text = (searchInput.value || "").toLowerCase();
+    const cat = (categoryFilter.value || "all").toLowerCase();
+    const cards = container.querySelectorAll(".card");
+    cards.forEach(card => {
+      const title = (card.dataset.title || "").toLowerCase();
+      const category = (card.dataset.category || "all").toLowerCase();
+      const matchText = title.includes(text);
+      const matchCat = (cat === "all") || (category === cat) || (cat === "user" && category === "user");
+      if (matchText && matchCat) {
+        card.classList.remove("hide"); card.classList.add("show");
+      } else {
+        card.classList.add("hide"); card.classList.remove("show");
+      }
+    });
+  };
+
+  searchInput.removeEventListener("input", filterCards);
+  searchInput.addEventListener("input", filterCards);
+  categoryFilter.removeEventListener("change", filterCards);
+  categoryFilter.addEventListener("change", filterCards);
+
+  filterCards();
+}
+
+/* ---------------- OPEN SKILL ---------------- */
+function openSkill(id){
+  // redirect to skill details page
+  if (!id) return;
+  // If not logged in and you want to force login: you can enable redirect; currently just open
+  window.location.href = `kalagram-skill.html?id=${id}`;
+}
+
+/* ---------------- INIT ---------------- */
+document.addEventListener("DOMContentLoaded", ()=>{
+  renderExplore();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalagram Homepage</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #fff;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    header {
+      width: 100%;
+      background: #ffffff;
+      padding: 1.2rem 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+
+    header nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+      font-weight: 500;
+    }
+
+    main {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      background: #f6e7c2;
+      padding: 4rem 6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 3rem;
+      min-height: 75vh;
+    }
+
+    .hero-content h1 img {
+      width: 350px;
+    }
+    .hero-content p {
+      margin: 1.5rem 0;
+      font-size: 1.1rem;
+      max-width: 480px;
+    }
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+    .hero-buttons button {
+      background: #f4a529;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+  .barter-wrapper {
+    width: 100%;
+    padding: 60px 80px;
+    box-sizing: border-box;
+}
+
+/* ------------------------------------------------ */
+/* TOP LEFT IMAGE + RIGHT DESCRIPTION               */
+/* ------------------------------------------------ */
+
+.top-left {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 40px;                 /* space between image & description */
+    margin-bottom: 60px;
+}
+
+/* ------------------------------------------------ */
+/* BOTTOM RIGHT IMAGE + LEFT DESCRIPTION            */
+/* ------------------------------------------------ */
+
+.bottom-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 40px;
+}
+
+/* IMAGE BOX */
+.barter-box {
+    width: 250px;
+    height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.barter-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.barter-title {
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 20px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    text-align: center;
+}
+
+/* DESCRIPTION TEXT */
+.barter-desc {
+    width: 300px;
+    font-size: 16px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    line-height: 1.5;
+    color: #333;
+}
+
+.right-desc {
+    text-align: left;
+}
+
+.left-desc {
+    text-align: right;
+}
+
+
+
+    /* STORIES */
+    .stories-section {
+      padding: 4rem 8rem;
+      text-align: center;
+    }
+    .story-box {
+      margin-top: 2rem;
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      align-items: center;
+    }
+    .story-box img {
+      width: 260px;
+      border-radius: 12px;
+    }
+    .story-text {
+      max-width: 480px;
+      text-align: left;
+    }
+
+    /* COMMUNITY */
+    .community-section {
+      background: #f6e7c2;
+      margin: 4rem auto;
+      padding: 3rem 4rem;
+      width: 80%;
+      border-radius: 20px;
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .community-section img {
+      width: 180px;
+    }
+
+    footer {
+      padding: 3rem;
+      background: #f7f7f7;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      font-size: 0.9rem;
+    }
+  </style>
+  <link rel="stylesheet" href="home.css">
+</head>
+
+<body>
+  <header class="site-header">
+  <div class="header-left">
+    <img src="small-logo.png" class="logo" onclick="location.href='kalagram.html'">
+  </div>
+
+  <nav class="header-right">
+    <ul>
+    <li onclick="location.href='kalagram.html'">Home</li>
+<li onclick="location.href='kalagramexplore.html'">Explore</li>
+<li onclick="location.href='kalagramupload.html'">Upload</li>
+<li onclick="location.href='kalagram-profile.html'">Profile</li>
+<li onclick="logoutUser()">Logout</li>
+
+    </ul>
+  </nav>
+</header>
+
+
+  <main>
+    <section class="hero-section">
+  <aside class="hero-content">
+    <h1><img src="kalagram-wordmark.png" /></h1>
+    <p>Kalagram is a community-driven skill-exchange platform designed for GenZ. Users exchange skills instead of money — teaching, designing, coding, etc.</p>
+
+    <div class="hero-buttons">
+      <button id="btnGetStarted">Get Started</button>
+      <button id="btnExplore">Explore</button>
+    </div>
+
+  </aside>
+
+  <aside class="hero-img">
+    <img src="Untitled_design-removebg-preview.png" width="420" />
+  </aside>
+</section>
+
+
+<div class="barter-wrapper">
+
+    <!-- TOP LEFT — OLD BARTER -->
+    <div class="top-left">
+        <div class="barter-box">
+            <img src="Untitled_design__1_-removebg-preview.png" alt="Old Barter System">
+           
+        </div>
+
+        <p class="barter-desc right-desc">
+            A traditional exchange method where people traded goods or services 
+            directly without using money. Value was based on mutual need and trust.
+        </p>
+    </div>
+
+
+    <!-- BOTTOM RIGHT — GEN-Z BARTER -->
+    <div class="bottom-right">
+        <p class="barter-desc left-desc">
+            A modern skill-exchange system where individuals trade knowledge—like
+            coding, design, or cooking—instead of money, making learning more
+            accessible and inclusive.
+        </p>
+
+        <div class="barter-box">
+            <img src="Untitled_design-removebg-preview (1).png" alt="Gen Z Barter System">
+            
+        </div>
+    </div>
+
+</div>
+
+
+
+    <section class="stories-section">
+      <h2>Stories of our <strong>KALAGRAM</strong> Family</h2>
+      <div class="story-box">
+        <img src="desk.jpg" />
+        <div class="story-text">
+          <p>* SkillShare helped me learn graphic design in exchange for teaching basic cooking...</p>
+          <p>— Aanya Patel, Student</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="community-section">
+      <img src="community.png" />
+      <div>
+        <h2>GET COMMUNITY NEWS</h2>
+        <input type="email" placeholder="Enter email..." style="padding:0.6rem 1rem; width:260px; border-radius:8px; border:1px solid #ccc;" />
+        <br><br>
+        <button style="background:#f4a529; padding:0.8rem 1.4rem; border:none; border-radius:8px; cursor:pointer;">Subscribe</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <p>About</p>
+      <p>Services</p>
+      <p>Team</p>
+    </div>
+    <div>
+      <p>Contact</p>
+      <p>MUMBAI, INDIA</p>
+      <p>+977 984-xxxxxxx</p>
+    </div>
+  </footer>
+  <script src="home.js" defer></script>
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const getStarted = document.getElementById("btnGetStarted");
+  const exploreBtn = document.getElementById("btnExplore");
+
+  if (getStarted) {
+    getStarted.onclick = () => {
+      window.location.href = "kalagramlogin.html";
+    };
+  }
+
+  if (exploreBtn) {
+    exploreBtn.onclick = () => {
+      window.location.href = "kalagramexplore.html";
+    };
+  }
+});
+</script>
+
+</body>
+</html>

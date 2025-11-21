@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload Skills — Kalagram</title>
+  <link rel="stylesheet" href="home.css" />
+</head>
+
+<script>
+  // protect: if not logged in, redirect (and remember desired page)
+  if (localStorage.getItem("kalagramUser") !== "loggedin") {
+    localStorage.setItem("kalagramRedirect", "kalagramupload.html");
+    alert("Please login first!");
+    window.location.href = "kalagramlogin.html";
+  }
+</script>
+
+<body>
+  <header class="site-header">
+    <div class="header-left">
+      <img src="small-logo.png" class="logo" alt="Kalagram Logo" onclick="location.href='kalagram.html'">
+    </div>
+
+    <nav class="header-right">
+      <ul>
+       <li onclick="location.href='kalagram.html'">Home</li>
+       <li onclick="location.href='kalagramexplore.html'">Explore</li>
+       <li onclick="location.href='kalagramupload.html'">Upload</li>
+       <li onclick="location.href='kalagram-profile.html'">Profile</li>
+       <li onclick="logoutUser()">Logout</li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="upload-section" style="padding:2rem 4rem;">
+    <h1>Share Your Skill — upload details</h1>
+    <p>Provide structured details so your skill appears on Explore and skill pages.</p>
+
+    <div class="upload-box" style="max-width:900px;background:#fff;padding:1rem;border-radius:12px;">
+      <h3>Skill information</h3>
+      <input id="sTitle" placeholder="Skill Title (e.g. Cooking Basics)" style="width:100%;padding:.6rem;margin:.4rem 0;">
+      <input id="sSubtitle" placeholder="Short subtitle" style="width:100%;padding:.6rem;margin:.4rem 0;">
+      <select id="sLevel" style="padding:.6rem;margin:.4rem 0;">
+        <option>Beginner</option>
+        <option>Intermediate</option>
+        <option>Advanced</option>
+      </select>
+      <input id="sDuration" placeholder="Duration (e.g. 4 lessons • 2 hours)" style="width:100%;padding:.6rem;margin:.4rem 0;">
+      <input id="sImage" placeholder="Image URL (optional) - or community.png" style="width:100%;padding:.6rem;margin:.4rem 0;">
+      <textarea id="sDesc" placeholder="Full description" style="width:100%;padding:.6rem;margin:.4rem 0;"></textarea>
+
+      <h4>What you'll teach (comma separated)</h4>
+      <input id="sLearn" placeholder="e.g. Knife safety, 3 staple recipes" style="width:100%;padding:.6rem;margin:.4rem 0;">
+
+      <h4>Requirements (comma separated)</h4>
+      <input id="sReq" placeholder="e.g. Basic utensils" style="width:100%;padding:.6rem;margin:.4rem 0;">
+
+      <h4>Creator (optional)</h4>
+      <input id="sCreatorName" placeholder="Your Name (displayed on skill)" style="padding:.6rem;width:100%;margin:.4rem 0;">
+      <input id="sCreatorEmail" placeholder="Your Email (optional)" style="padding:.6rem;width:100%;margin:.4rem 0;">
+      <input id="sCreatorAvatar" placeholder="Profile Photo URL (optional)" style="padding:.6rem;width:100%;margin:.4rem 0;">
+
+      <button class="btn" id="btnUploadFull" style="margin-top:.6rem;padding:.7rem 1rem;">Upload skill</button>
+    </div>
+
+    <h2 style="margin-top:1.2rem;">Your Uploaded Skills</h2>
+    <div id="uploadedList" class="list-box" style="max-width:900px;"></div>
+  </section>
+
+  <footer class="site-footer"><p>© Kalagram</p></footer>
+
+  <script src="home.js"></script>
+  <script>
+    // canonical storage key used by home.js: "skillshare_skills"
+    // We will call saveUploadSkill() which is present in your home.js (falls back to saveSkillToStore).
+
+    function getCurrentUserEmail() {
+      return localStorage.getItem("kalagramEmail") || "";
+    }
+
+    document.getElementById("btnUploadFull").addEventListener("click", () => {
+      const title = document.getElementById("sTitle").value.trim();
+      const subtitle = document.getElementById("sSubtitle").value.trim();
+      const level = document.getElementById("sLevel").value;
+      const duration = document.getElementById("sDuration").value.trim();
+      const image = document.getElementById("sImage").value.trim() || "community.png";
+      const desc = document.getElementById("sDesc").value.trim();
+      const learn = document.getElementById("sLearn").value.split(",").map(s=>s.trim()).filter(Boolean);
+      const requirements = document.getElementById("sReq").value.split(",").map(s=>s.trim()).filter(Boolean);
+
+      const creatorName = document.getElementById("sCreatorName").value.trim() ||
+                          (getCurrentUserEmail().split("@")[0]) || "Anonymous";
+
+      const creatorEmail = document.getElementById("sCreatorEmail").value.trim() ||
+                           getCurrentUserEmail() || "";
+
+      const creatorAvatar = document.getElementById("sCreatorAvatar").value.trim() || "small-logo.png";
+
+      if (!title || !desc) {
+        alert("Please add a title and description.");
+        return;
+      }
+
+      // object format expected by saveUploadSkill in your home.js
+      const obj = {
+        id: "s_" + Date.now(),
+        title,
+        subtitle,
+        level,
+        duration,
+        image,
+        desc,
+        learn,
+        requirements,
+        creatorName,
+        creatorEmail,
+        creatorAvatar
+      };
+
+      // prefer the helper in home.js that also writes to skillshare_skills
+      if (typeof saveUploadSkill === "function") {
+        saveUploadSkill(obj);
+      } else if (typeof saveSkillToStore === "function") {
+        // fallback: create a skill object and save
+        const skill = {
+          id: obj.id,
+          title: obj.title,
+          subtitle: obj.subtitle,
+          level: obj.level,
+          duration: obj.duration,
+          image: obj.image,
+          desc: obj.desc,
+          learn: obj.learn,
+          requirements: obj.requirements,
+          creator: { name: obj.creatorName, email: obj.creatorEmail, avatar: obj.creatorAvatar }
+        };
+        saveSkillToStore(skill);
+      } else {
+        alert("Save function missing (home.js).");
+        return;
+      }
+
+      alert("Skill uploaded — it will appear in Explore & Profile.");
+
+      // clear inputs
+      ["sTitle","sSubtitle","sDuration","sImage","sDesc","sLearn","sReq","sCreatorName","sCreatorEmail","sCreatorAvatar"]
+        .forEach(id => document.getElementById(id).value = "");
+
+      // refresh local preview list + re-render explore (if available)
+      refreshUploadedList();
+      if (typeof renderExplore === "function") try { renderExplore(); } catch(e){}
+    });
+
+    // show uploaded list locally (reads canonical skill store and filters for current user)
+    function refreshUploadedList() {
+      // prefer loadSkillsFromStore if available (from home.js), otherwise read skillshare_skills
+      let all = [];
+      if (typeof loadSkillsFromStore === "function") {
+        try { all = loadSkillsFromStore(); } catch(e) { all = []; }
+      } else {
+        all = JSON.parse(localStorage.getItem("skillshare_skills") || "[]");
+      }
+
+      const myEmail = getCurrentUserEmail();
+      const myName = (myEmail.split("@")[0] || "").toLowerCase();
+
+      const mine = all.filter(s => {
+        const c = s.creator || {};
+        // match by creator.email if present or by creator.name username
+        return (c.email && c.email === myEmail) || ((c.name || "").toLowerCase() === myName);
+      });
+
+      const box = document.getElementById("uploadedList");
+      box.innerHTML = mine.map(s => `
+        <div class="list-item" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+          <img src="${s.creator?.avatar || 'small-logo.png'}" style="width:35px;height:35px;border-radius:50%">
+          <div>
+            <strong>${s.title}</strong>
+            <div style="color:#555;font-size:13px">${s.creator?.name || ""}</div>
+          </div>
+        </div>
+      `).join("");
+
+      if (mine.length === 0) box.innerHTML = "<p style='color:#666'>You haven't uploaded any skills yet.</p>";
+    }
+
+    document.addEventListener("DOMContentLoaded", refreshUploadedList);
+  </script>
+</body>
+</html>

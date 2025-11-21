@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Kalagram</title>
+  <link rel="stylesheet" href="home.css">
+
+  <style>
+    body {
+      background: #f6e7c2;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .login-container {
+      width: 380px;
+      margin: 100px auto;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    .login-container h2 {
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .input-box {
+      width: 100%;
+      margin: 0.8rem 0;
+      text-align: left;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 0.8rem;
+      background: #f4a529;
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 1rem;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .btn-full:hover {
+      background: #ffb742;
+      transform: scale(1.03);
+    }
+
+    .switch {
+      margin-top: 1rem;
+      cursor: pointer;
+      color: #f4a529;
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+  <div class="header-left">
+    <img src="small-logo.png" class="logo" onclick="location.href='kalagram.html'">
+  </div>
+
+  <nav class="header-right">
+    <ul>
+      <li onclick="location.href='kalagram.html'">Home</li>
+<li onclick="location.href='kalagramexplore.html'">Explore</li>
+<li onclick="location.href='kalagramupload.html'">Upload</li>
+<li onclick="location.href='kalagram-profile.html'">Profile</li>
+<li onclick="logoutUser()">Logout</li>
+
+    </ul>
+  </nav>
+</header>
+
+
+
+  <!-- LOGIN BOX -->
+  <div class="login-container">
+
+    <h2 id="formTitle">Login to Kalagram</h2>
+    <p style="margin-top:12px;font-size:14px;color:#666;">
+  Demo helper:
+  <button style="background:#eee;border:none;padding:6px;border-radius:6px;cursor:pointer"
+  onclick="localStorage.removeItem('kalagramMember'); alert('Membership reset')">
+    Reset Membership
+  </button>
+</p>
+
+    <div class="input-box">
+      <label>Email</label>
+      <input type="email" id="email">
+    </div>
+
+    <div class="input-box">
+      <label>Password</label>
+      <input type="password" id="password">
+    </div>
+
+    <button class="btn-full" id="loginBtn">Login</button>
+
+    <p class="switch" id="switchToSignup">Create an account?</p>
+  </div>
+
+
+
+  <script>
+    let isSignup = false;
+
+    // Switch between Login <-> Signup
+    document.getElementById("switchToSignup").onclick = () => {
+      isSignup = !isSignup;
+
+      if (isSignup) {
+        document.getElementById("formTitle").innerText = "Create Account";
+        document.getElementById("loginBtn").innerText = "Sign Up";
+        document.getElementById("switchToSignup").innerText = "Already have an account?";
+      } else {
+        document.getElementById("formTitle").innerText = "Login to Kalagram";
+        document.getElementById("loginBtn").innerText = "Login";
+        document.getElementById("switchToSignup").innerText = "Create an account?";
+      }
+    };
+
+    // LOGIN or SIGNUP Handler
+    document.getElementById("loginBtn").onclick = () => {
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value.trim();
+
+      if (email === "" || pass === "") {
+        alert("Please fill all fields");
+        return;
+      }
+
+      if (isSignup) {
+        // Save account
+        localStorage.setItem("kalagramEmail", email);
+        localStorage.setItem("kalagramPass", pass);
+        alert("Account created! Please login now.");
+
+        isSignup = false;
+        document.getElementById("formTitle").innerText = "Login to Kalagram";
+        document.getElementById("loginBtn").innerText = "Login";
+        document.getElementById("switchToSignup").innerText = "Create an account?";
+        return;
+      }
+
+      // LOGIN Check
+      if (
+        email === localStorage.getItem("kalagramEmail") &&
+        pass === localStorage.getItem("kalagramPass")
+      ) {
+        localStorage.setItem("kalagramUser", "loggedin");
+
+        // Redirect to last requested page
+        const dest = localStorage.getItem("kalagramRedirect");
+        if (dest) {
+          localStorage.removeItem("kalagramRedirect");
+          location.href = dest;
+        } else {
+          location.href = "kalagramexplore.html";
+        }
+      } else {
+        alert("Incorrect email/password!");
+      }
+    };
+  </script>
+
+</body>
+</html>

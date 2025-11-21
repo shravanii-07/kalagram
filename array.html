@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Information System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        h2 {
+            color: #333;
+        }
+        .box {
+            background: #f3f3f3;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Student Information System</h2>
+
+<div id="output" class="box"></div>
+
+<script>
+    // Array of Student Objects
+    let students = [
+        { name: "Shravani", age: 18, marks: [95, 90, 78] },
+        { name: "Samruddhi", age: 18, marks: [92, 78, 85] },
+        { name: "Anushka", age: 18, marks: [70, 75, 80] },
+        { name: "Aarya", age: 18, marks: [81, 89, 84] }
+    ];
+
+    // Function to calculate average marks
+    function calculateAverage(marksArray) {
+        let total = 0;
+        for (let i = 0; i < marksArray.length; i++) {
+            total += marksArray[i];
+        }
+        return total / marksArray.length;
+    }
+
+    // Function to find top scorer
+    function topScorer() {
+        let highest = 0;
+        let topper = null;
+
+        students.forEach(student => {
+            let avg = calculateAverage(student.marks);
+            if (avg > highest) {
+                highest = avg;
+                topper = student;
+            }
+        });
+
+        return topper;
+    }
+
+    // Function to display all students
+    function displayStudents() {
+        let text = "<h3>Student Details:</h3>";
+
+        students.forEach(student => {
+            text += "<b>Name:</b> " + student.name + "<br>";
+            text += "<b>Age:</b> " + student.age + "<br>";
+            text += "<b>Marks:</b> " + student.marks.join(", ") + "<br>";
+            text += "<b>Average:</b> " + calculateAverage(student.marks).toFixed(2) + "<br>";
+            text += "<hr>";
+        });
+
+        let topper = topScorer();
+        text += "<h3>Top Scorer</h3>";
+        text += "<b>Name:</b> " + topper.name + "<br>";
+        text += "<b>Average Marks:</b> " + calculateAverage(topper.marks).toFixed(2);
+
+        document.getElementById("output").innerHTML = text;
+    }
+
+    // Call main display function
+    displayStudents();
+</script>
+
+</body>
+</html>
